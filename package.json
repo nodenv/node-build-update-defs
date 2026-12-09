@@ -45,7 +45,7 @@
     "postversion": "git push --follow-tags"
   },
   "devDependencies": {
-    "neostandard": "^0.14.0",
+    "neostandard": "^0.14.2",
     "prettier": "3"
   },
   "prettier": {
