@@ -47,7 +47,7 @@ install_package "node-v1.2.3" "https://nodejs.org/dist/v1.2.3/node-v1.2.3.tar.gz
     )
   })
 
-  test("binaries only", { todo: "#137" }, () => {
+  test("binaries only", () => {
     const definition = new NodeDefinition({
       baseUri,
       version: "v1.2.3",
