@@ -5,7 +5,8 @@ const NodejsOrgScraper = require("./src/scraper-nodejs_org")
 const scrapers = {
   nodejs: new NodejsOrgScraper({
     displayName: "nodejs",
-    baseUri: "https://nodejs.org/dist/"
+    baseUri: "https://nodejs.org/dist/",
+    secondaryBaseUri: "https://unofficial-builds.nodejs.org/download/release/"
   }),
 
   "nodejs-pre": new NodejsOrgScraper({

@@ -33,6 +33,30 @@ install_package "node-v1.2.3" "https://nodejs.org/dist/v1.2.3/node-v1.2.3.tar.gz
     )
   })
 
+  test("binaries from another baseUri", () => {
+    const definition = new NodeDefinition({
+      baseUri,
+      version: "v1.2.3",
+      packageName: "node-v1.2.3",
+      shasum: "srcsha",
+      binaries: [
+        binary("linux", "x64"),
+        {
+          ...binary("linux", "arm64-musl"),
+          baseUri: "https://secondary.example.com/dist/"
+        }
+      ]
+    })
+
+    assert.deepEqual(
+      definition.binaries.map((b) => b.downloadUri),
+      [
+        "https://nodejs.org/dist/v1.2.3/node-v1.2.3-linux-x64.tar.gz#linuxx64sha",
+        "https://secondary.example.com/dist/v1.2.3/node-v1.2.3-linux-arm64-musl.tar.gz#linuxarm64-muslsha"
+      ]
+    )
+  })
+
   test("source only", () => {
     const definition = new NodeDefinition({
       baseUri,

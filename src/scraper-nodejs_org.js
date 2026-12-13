@@ -8,24 +8,49 @@ module.exports = class NodejsOrgScraper extends Scraper {
     name = "node",
     displayName,
     baseUri,
+    secondaryBaseUri,
     listing = baseUri + "index.json"
   }) {
     super({ name, displayName, listing })
     this.baseUri = baseUri
+    this.secondaryBaseUri = secondaryBaseUri
   }
 
   build({ version }) {
     return wait(Math.random() * 7)
-      .then(() => fetch(this.baseUri + version + "/SHASUMS256.txt"))
+      .then(() =>
+        Promise.all([
+          fetch(this.baseUri + version + "/SHASUMS256.txt"),
+          this.secondaryShasums(version)
+        ])
+      )
       .then(
-        (shasumData) =>
+        ([shasumData, secondaryShasumData]) =>
           new NodeDefinition({
             baseUri: this.baseUri,
             version,
             ...sourcePackageFrom(shasumData),
-            binaries: binaryPackagesFrom(shasumData)
+            binaries: [
+              ...binaryPackagesFrom(shasumData),
+              ...binaryPackagesFrom(secondaryShasumData).map((bin) => ({
+                ...bin,
+                baseUri: this.secondaryBaseUri
+              }))
+            ]
           })
       )
+  }
+
+  // the secondary source may not build every version; a 404 means no binaries
+  secondaryShasums(version) {
+    if (!this.secondaryBaseUri) return Promise.resolve("")
+
+    return fetch(this.secondaryBaseUri + version + "/SHASUMS256.txt").catch(
+      (err) => {
+        if (err.statusCode === 404) return ""
+        throw err
+      }
+    )
   }
 }
 

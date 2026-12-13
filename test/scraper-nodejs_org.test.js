@@ -9,7 +9,8 @@ const NodejsOrgScraper = require("../src/scraper-nodejs_org")
 const nodejs = () =>
   new NodejsOrgScraper({
     displayName: "nodejs",
-    baseUri: "https://nodejs.org/dist/"
+    baseUri: "https://nodejs.org/dist/",
+    secondaryBaseUri: "https://unofficial-builds.nodejs.org/download/release/"
   })
 
 test("writes a definition for each release", async (t) => {
