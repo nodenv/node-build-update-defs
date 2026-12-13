@@ -43,7 +43,7 @@ install_package "node-v1.2.3" "https://nodejs.org/dist/v1.2.3/node-v1.2.3.tar.gz
         binary("linux", "x64"),
         {
           ...binary("linux", "arm64-musl"),
-          baseUri: "https://unofficial-builds.nodejs.org/download/release/"
+          baseUri: "https://secondary.example.com/dist/"
         }
       ]
     })
@@ -52,7 +52,7 @@ install_package "node-v1.2.3" "https://nodejs.org/dist/v1.2.3/node-v1.2.3.tar.gz
       definition.binaries.map((b) => b.downloadUri),
       [
         "https://nodejs.org/dist/v1.2.3/node-v1.2.3-linux-x64.tar.gz#linuxx64sha",
-        "https://unofficial-builds.nodejs.org/download/release/v1.2.3/node-v1.2.3-linux-arm64-musl.tar.gz#linuxarm64-muslsha"
+        "https://secondary.example.com/dist/v1.2.3/node-v1.2.3-linux-arm64-musl.tar.gz#linuxarm64-muslsha"
       ]
     )
   })

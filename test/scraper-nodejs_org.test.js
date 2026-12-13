@@ -10,7 +10,7 @@ const nodejs = () =>
   new NodejsOrgScraper({
     displayName: "nodejs",
     baseUri: "https://nodejs.org/dist/",
-    unofficialBaseUri: "https://unofficial-builds.nodejs.org/download/release/"
+    secondaryBaseUri: "https://unofficial-builds.nodejs.org/download/release/"
   })
 
 test("writes a definition for each release", async (t) => {

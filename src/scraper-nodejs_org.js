@@ -8,12 +8,12 @@ module.exports = class NodejsOrgScraper extends Scraper {
     name = "node",
     displayName,
     baseUri,
-    unofficialBaseUri,
+    secondaryBaseUri,
     listing = baseUri + "index.json"
   }) {
     super({ name, displayName, listing })
     this.baseUri = baseUri
-    this.unofficialBaseUri = unofficialBaseUri
+    this.secondaryBaseUri = secondaryBaseUri
   }
 
   build({ version }) {
@@ -21,30 +21,30 @@ module.exports = class NodejsOrgScraper extends Scraper {
       .then(() =>
         Promise.all([
           fetch(this.baseUri + version + "/SHASUMS256.txt"),
-          this.unofficialShasums(version)
+          this.secondaryShasums(version)
         ])
       )
       .then(
-        ([shasumData, unofficialShasumData]) =>
+        ([shasumData, secondaryShasumData]) =>
           new NodeDefinition({
             baseUri: this.baseUri,
             version,
             ...sourcePackageFrom(shasumData),
             binaries: [
               ...binaryPackagesFrom(shasumData),
-              ...binaryPackagesFrom(unofficialShasumData)
+              ...binaryPackagesFrom(secondaryShasumData)
                 .filter(isMusl)
-                .map((bin) => ({ ...bin, baseUri: this.unofficialBaseUri }))
+                .map((bin) => ({ ...bin, baseUri: this.secondaryBaseUri }))
             ]
           })
       )
   }
 
-  // unofficial-builds doesn't build every version; a 404 means no binaries
-  unofficialShasums(version) {
-    if (!this.unofficialBaseUri) return Promise.resolve("")
+  // the secondary source may not build every version; a 404 means no binaries
+  secondaryShasums(version) {
+    if (!this.secondaryBaseUri) return Promise.resolve("")
 
-    return fetch(this.unofficialBaseUri + version + "/SHASUMS256.txt").catch(
+    return fetch(this.secondaryBaseUri + version + "/SHASUMS256.txt").catch(
       (err) => {
         if (err.statusCode === 404) return ""
         throw err
@@ -53,7 +53,7 @@ module.exports = class NodejsOrgScraper extends Scraper {
   }
 }
 
-// node-build selects *-musl binaries on musl systems. The other unofficial
+// node-build selects *-musl binaries on musl systems. Other secondary
 // builds (x86, armv6l, glibc-217, etc) aren't included.
 function isMusl({ os, arch }) {
   return `${os}-${arch}`.endsWith("-musl")
