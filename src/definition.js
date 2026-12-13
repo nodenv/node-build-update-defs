@@ -2,7 +2,7 @@ module.exports = class Definition {
   constructor(props) {
     Object.assign(this, props)
 
-    if (this.noSource && !this.binaries.length) {
+    if (this.noSource && !this.binaries?.length) {
       throw Error("no source or binaries")
     }
 
