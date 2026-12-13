@@ -8,25 +8,55 @@ module.exports = class NodejsOrgScraper extends Scraper {
     name = "node",
     displayName,
     baseUri,
+    unofficialBaseUri,
     listing = baseUri + "index.json"
   }) {
     super({ name, displayName, listing })
     this.baseUri = baseUri
+    this.unofficialBaseUri = unofficialBaseUri
   }
 
   build({ version }) {
     return wait(Math.random() * 7)
-      .then(() => fetch(this.baseUri + version + "/SHASUMS256.txt"))
+      .then(() =>
+        Promise.all([
+          fetch(this.baseUri + version + "/SHASUMS256.txt"),
+          this.unofficialShasums(version)
+        ])
+      )
       .then(
-        (shasumData) =>
+        ([shasumData, unofficialShasumData]) =>
           new NodeDefinition({
             baseUri: this.baseUri,
             version,
             ...sourcePackageFrom(shasumData),
-            binaries: binaryPackagesFrom(shasumData)
+            binaries: [
+              ...binaryPackagesFrom(shasumData),
+              ...binaryPackagesFrom(unofficialShasumData)
+                .filter(isMusl)
+                .map((bin) => ({ ...bin, baseUri: this.unofficialBaseUri }))
+            ]
           })
       )
   }
+
+  // unofficial-builds doesn't build every version; a 404 means no binaries
+  unofficialShasums(version) {
+    if (!this.unofficialBaseUri) return Promise.resolve("")
+
+    return fetch(this.unofficialBaseUri + version + "/SHASUMS256.txt").catch(
+      (err) => {
+        if (err.statusCode === 404) return ""
+        throw err
+      }
+    )
+  }
+}
+
+// node-build selects *-musl binaries on musl systems. The other unofficial
+// builds (x86, armv6l, glibc-217, etc) aren't included.
+function isMusl({ os, arch }) {
+  return `${os}-${arch}`.endsWith("-musl")
 }
 
 function wait(time) {

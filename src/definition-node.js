@@ -19,9 +19,9 @@ class Binary {
 }
 
 module.exports = class NodeDefinition extends Definition {
+  // binaries come from the definition's baseUri unless they say otherwise
   static Binary(definition) {
-    Binary.prototype.baseUri = definition.baseUri
-    return (bin) => new Binary(bin)
+    return (bin) => new Binary({ baseUri: definition.baseUri, ...bin })
   }
 
   get url() {
