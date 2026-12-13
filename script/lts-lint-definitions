@@ -31,13 +31,11 @@ done
 eol_WARNING="before_install_package() {\\
 \  build_package_warn_eol \"\$1\"\\
 }\\
-\\
 "
 # shellcheck disable=2034
 lts_WARNING="before_install_package() {\\
 \  build_package_warn_lts_maintenance \"\$1\"\\
 }\\
-\\
 "
 
 schedule_json() {
