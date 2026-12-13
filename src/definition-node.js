@@ -24,6 +24,11 @@ module.exports = class NodeDefinition extends Definition {
     return (bin) => new Binary(bin)
   }
 
+  // node-build recognizes node packages by their "node-" prefix
+  get installName() {
+    return this.packageName || `node-${this.version}`
+  }
+
   get url() {
     return (
       this.packageName &&
