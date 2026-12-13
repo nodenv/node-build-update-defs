@@ -15,7 +15,6 @@ describe("basename", () => {
   })
 
   test("other implementations are prefixed by name", () => {
-    assert.equal(basename("chakracore", "v10.13.0"), "chakracore-10.13.0")
     assert.equal(basename("graal+ce", "19.2.1"), "graal+ce-19.2.1")
   })
 })

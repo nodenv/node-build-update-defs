@@ -18,23 +18,6 @@ const scrapers = {
     baseUri: "https://nodejs.org/download/nightly/"
   }),
 
-  chakracore: new NodejsOrgScraper({
-    name: "chakracore",
-    baseUri: "https://nodejs.org/download/chakracore-release/"
-  }),
-
-  "chakracore-pre": new NodejsOrgScraper({
-    name: "chakracore",
-    displayName: "chakracore release candidate",
-    baseUri: "https://nodejs.org/download/chakracore-rc/"
-  }),
-
-  "chakracore-nightly": new NodejsOrgScraper({
-    name: "chakracore",
-    displayName: "chakracore nightly",
-    baseUri: "https://nodejs.org/download/chakracore-nightly/"
-  }),
-
   graal: new GithubScraper({
     name: "graal+ce",
     org: "oracle",
