@@ -1,0 +1,25 @@
+[
+  {
+    "tag_name": "vm-19.2.1",
+    "tarball_url": "https://api.github.com/repos/oracle/graal/tarball/vm-19.2.1",
+    "assets": [
+      {
+        "url": "https://api.github.com/repos/oracle/graal/releases/assets/1",
+        "browser_download_url": "https://github.com/oracle/graal/releases/download/vm-19.2.1/graalvm-ce-darwin-amd64-19.2.1.tar.gz"
+      },
+      {
+        "url": "https://api.github.com/repos/oracle/graal/releases/assets/2",
+        "browser_download_url": "https://github.com/oracle/graal/releases/download/vm-19.2.1/graalvm-ce-linux-amd64-19.2.1.tar.gz"
+      },
+      {
+        "url": "https://api.github.com/repos/oracle/graal/releases/assets/3",
+        "browser_download_url": "https://github.com/oracle/graal/releases/download/vm-19.2.1/graalvm-ce-windows-amd64-19.2.1.zip"
+      }
+    ]
+  },
+  {
+    "tag_name": "unrelated-1.0",
+    "tarball_url": "https://api.github.com/repos/oracle/graal/tarball/unrelated-1.0",
+    "assets": []
+  }
+]
