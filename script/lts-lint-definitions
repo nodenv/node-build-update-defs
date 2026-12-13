@@ -125,10 +125,13 @@ assert_warnings() {
     } || status=$?
   done
 
-  return $status
+  return "$status"
 }
 
 declare -a versions
-eval "$(schedule_json | parse_json)"
+# fetch separately so a download failure stops the script (set -e) instead
+# of being ignored inside eval's command substitution
+schedule=$(schedule_json)
+eval "$(parse_json <<<"$schedule")"
 
 assert_warnings
