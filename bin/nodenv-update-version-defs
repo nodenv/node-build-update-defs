@@ -4,7 +4,6 @@
 #
 # Usage: nodenv update-version-defs [-f] [-d <dir>] [-e <pattern> ] [-n]
 #        [--nodejs] [--nodejs-pre] [--nodejs-nightly]
-#        [--chakracore] [--chakracore-pre] [--chakracore-nightly]
 #        [--graal]
 #
 # Scrapes nodejs.org to create build definitions for node
@@ -21,9 +20,6 @@
 #   --nodejs              Scrape nodejs.org for node definitions;
 #   --nodejs-pre          Scrape nodejs.org for node pre-release definitions;
 #   --nodejs-nightly      Scrape nodejs.org for node nightly definitions;
-#   --chakracore          Scrape nodejs.org for chakracore definitions;
-#   --chakracore-pre      Scrape nodejs.org for chakracore pre-release definitions;
-#   --chakracore-nightly  Scrape nodejs.org for chakracore nightly definitions;
 #   --graal               Scrape github.com for graalvm definitions;
 #                         Defaults to --nodejs, if none given
 #
@@ -83,9 +79,6 @@ while [ $# -gt 0 ]; do
     echo --nodejs
     echo --nodejs-pre
     echo --nodejs-nightly
-    echo --chakracore
-    echo --chakracore-pre
-    echo --chakracore-nightly
     echo --graal
     exit
     ;;
@@ -104,9 +97,7 @@ while [ $# -gt 0 ]; do
     PATTERN=$2
     shift
     ;;
-  --nodejs | --nodejs-pre | --nodejs-nightly | \
-    --chakracore | --chakracore-pre | --chakracore-nightly | \
-    --graal)
+  --nodejs | --nodejs-pre | --nodejs-nightly | --graal)
     SCRAPERS+=("${1#--}")
     ;;
   *)
