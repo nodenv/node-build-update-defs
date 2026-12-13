@@ -58,14 +58,17 @@ potentially_new_packages() {
 }
 
 verify() {
-  local url checksum file status=0
+  local url checksum file status=0 definitions
+  # read separately so a missing file stops the script (set -e) instead of
+  # being ignored inside the process substitution
+  definitions=$(xargs cat)
   while read -r url; do
     checksum="${url#*#}"
     url="${url%#*}"
     echo "Verifying checksum for $url"
     file="${TMPDIR:-/tmp}/$checksum"
     download_and_verify "$url" "$file" "$checksum" || ((status += 1))
-  done < <(xargs cat | extract_urls)
+  done < <(extract_urls <<<"$definitions")
 
   if [ "$status" != 0 ]; then
     echo "failures: $status"
