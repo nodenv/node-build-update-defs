@@ -6,6 +6,7 @@ binary linux-armv7l "https://nodejs.org/dist/v22.11.0/node-v22.11.0-linux-armv7l
 binary linux-ppc64le "https://nodejs.org/dist/v22.11.0/node-v22.11.0-linux-ppc64le.tar.gz#0532965a717d3996302a111703c007dac2763e01795730d488dadbc2fcfac2fa"
 binary linux-s390x "https://nodejs.org/dist/v22.11.0/node-v22.11.0-linux-s390x.tar.gz#64f691400ffe3a84be930e0cb03607d0b95bef122a679f7893d8e2972e90c521"
 binary linux-x64 "https://nodejs.org/dist/v22.11.0/node-v22.11.0-linux-x64.tar.gz#4f862bab52039835efbe613b532238b6e4dde98d139a34e6923193e073438b13"
+binary linux-x64-glibc-217 "https://unofficial-builds.nodejs.org/download/release/v22.11.0/node-v22.11.0-linux-x64-glibc-217.tar.gz#f5f015d69c9be9d2444e35743b3fd5b0041fae7775a2983fc24cbe8d9638172f"
 binary linux-x64-musl "https://unofficial-builds.nodejs.org/download/release/v22.11.0/node-v22.11.0-linux-x64-musl.tar.gz#c9b4eba63f6569547e3a3423b446613a5a56dffb571b10f556bac2ae45fdc1fb"
 
 install_package "node-v22.11.0" "https://nodejs.org/dist/v22.11.0/node-v22.11.0.tar.gz#24e5130fa7bc1eaab218a0c9cb05e03168fa381bb9e3babddc6a11f655799222"

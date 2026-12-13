@@ -32,9 +32,10 @@ module.exports = class NodejsOrgScraper extends Scraper {
             ...sourcePackageFrom(shasumData),
             binaries: [
               ...binaryPackagesFrom(shasumData),
-              ...binaryPackagesFrom(secondaryShasumData)
-                .filter(isMusl)
-                .map((bin) => ({ ...bin, baseUri: this.secondaryBaseUri }))
+              ...binaryPackagesFrom(secondaryShasumData).map((bin) => ({
+                ...bin,
+                baseUri: this.secondaryBaseUri
+              }))
             ]
           })
       )
@@ -51,12 +52,6 @@ module.exports = class NodejsOrgScraper extends Scraper {
       }
     )
   }
-}
-
-// node-build selects *-musl binaries on musl systems. Other secondary
-// builds (x86, armv6l, glibc-217, etc) aren't included.
-function isMusl({ os, arch }) {
-  return `${os}-${arch}`.endsWith("-musl")
 }
 
 function wait(time) {
