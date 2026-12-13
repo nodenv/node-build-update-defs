@@ -66,7 +66,7 @@ install_package "v1.2.3" "#"
     )
   })
 
-  test("neither source nor binaries", { todo: "#138" }, () => {
+  test("neither source nor binaries", () => {
     assert.throws(
       () => new NodeDefinition({ baseUri, version: "v1.2.3" }),
       /no source or binaries/
