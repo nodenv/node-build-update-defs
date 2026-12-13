@@ -27,17 +27,6 @@ for arg in "$@"; do
   esac
 done
 
-# shellcheck disable=2034
-eol_WARNING="before_install_package() {\\
-\  build_package_warn_eol \"\$1\"\\
-}\\
-"
-# shellcheck disable=2034
-lts_WARNING="before_install_package() {\\
-\  build_package_warn_lts_maintenance \"\$1\"\\
-}\\
-"
-
 schedule_json() {
   curl -qsSfJL https://raw.githubusercontent.com/nodejs/Release/main/schedule.json
 }
@@ -80,23 +69,27 @@ past() {
   [ -n "$1" ] && [[ "$1" < "$TODAY" ]]
 }
 
-prepend_message() {
-  local msg=${!1}
+# inserts a before_install_package hook that calls the given warning function
+# eg: prepend_warning build_package_warn_eol FILE
+prepend_warning() {
+  local warning=$1
   local file=$2
 
   sed -e "1 i\\
-$msg" "$file" 1<>"$file"
+before_install_package() {\\
+\  $warning \"\$1\"\\
+}\\
+" "$file" 1<>"$file"
 }
 
 assert_message() {
   local stage=$1
   local v=$2
-  local msg_var=${stage}_WARNING
 
   grep -e "warn_$stage" --files-without-match "${DIR%/}/$v".* | while read -r file; do
     echo "$file"
     if [ -n "$FIX" ]; then
-      prepend_message "${msg_var}" "$file"
+      prepend_warning "build_package_warn_$stage" "$file"
     fi
     false # execution of this loop indicates failure; must force nonzero exit
   done
@@ -118,7 +111,7 @@ assert_warnings() {
       if past "$eol_date"; then
         assert_message eol "$version"
       elif past "$maint_date"; then
-        assert_message lts "$version"
+        assert_message lts_maintenance "$version"
       fi
     } || status=$?
   done
