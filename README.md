@@ -87,6 +87,9 @@ To override this and write definitions for _all_ available node/io versions, use
 - `NODE_BUILD_DEFINITIONS` can be a list of colon-separated paths that get additionally searched when looking up build definitions.
   The `share/node-build/` directories of any plugin under `$(nodenv root)/plugins` are appended to this path by `nodenv install` automatically.
   Definitions already found in these paths will be skipped (unless `--force`).
+- `GITHUB_TOKEN` (or `GH_TOKEN`) authenticates requests to GitHub's API, which raises its rate limit.
+  `--graal` makes a request per release asset, so unauthenticated scraping can be throttled.
+  The token is only sent to `api.github.com`.
 
 ## Cleanup/Pruning
 
