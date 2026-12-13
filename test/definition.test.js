@@ -47,39 +47,31 @@ install_package "node-v1.2.3" "https://nodejs.org/dist/v1.2.3/node-v1.2.3.tar.gz
     )
   })
 
-  test(
-    "binaries only",
-    { todo: "install_package gets a bogus source url" },
-    () => {
-      const definition = new NodeDefinition({
-        baseUri,
-        version: "v1.2.3",
-        binaries: [binary("linux", "x64")]
-      })
+  test("binaries only", { todo: "#137" }, () => {
+    const definition = new NodeDefinition({
+      baseUri,
+      version: "v1.2.3",
+      binaries: [binary("linux", "x64")]
+    })
 
-      assert.equal(
-        definition.toString(),
-        `echo "This package only contains compiled binaries."
+    assert.equal(
+      definition.toString(),
+      `echo "This package only contains compiled binaries."
 echo "If no binary matches your platform, source compilation will not be attempted."
 
 binary linux-x64 "https://nodejs.org/dist/v1.2.3/node-v1.2.3-linux-x64.tar.gz#linuxx64sha"
 
 install_package "v1.2.3" "#"
 `
-      )
-    }
-  )
+    )
+  })
 
-  test(
-    "neither source nor binaries",
-    { todo: "throws a TypeError instead" },
-    () => {
-      assert.throws(
-        () => new NodeDefinition({ baseUri, version: "v1.2.3" }),
-        /no source or binaries/
-      )
-    }
-  )
+  test("neither source nor binaries", { todo: "#138" }, () => {
+    assert.throws(
+      () => new NodeDefinition({ baseUri, version: "v1.2.3" }),
+      /no source or binaries/
+    )
+  })
 })
 
 describe("GraalDefinition", () => {
