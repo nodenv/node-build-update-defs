@@ -1,9 +1,18 @@
 const https = require("https")
 const { URL } = require("url")
 
+// GitHub's API allows far more requests when authenticated
+const authorization = (url) => {
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN
+  return url.hostname === "api.github.com" && token
+    ? { Authorization: `Bearer ${token}` }
+    : {}
+}
+
 const urlToOpts = (url) => ({
   headers: {
-    "User-Agent": "nodenv/node-build-update-defs"
+    "User-Agent": "nodenv/node-build-update-defs",
+    ...authorization(url)
   },
   host: url.hostname,
   path: url.pathname + url.search
@@ -27,29 +36,21 @@ module.exports = (uri) =>
 
 const crypto = require("crypto")
 
-module.exports.digest = (uri, opts = {}, algorithm = "sha256") => {
+module.exports.digest = (uri, { headers = {} } = {}, algorithm = "sha256") => {
   if (!uri) return Promise.resolve("")
 
-  const urlOpts = urlToOpts(new URL(uri))
+  const opts = urlToOpts(new URL(uri))
 
-  // explicit opts take precedence
-  opts = Object.assign({}, urlOpts, opts)
-
-  // but we need to deepMerge headers
-  opts.headers = {
-    ...urlOpts.headers,
-    ...opts.headers
-  }
+  // explicit headers take precedence
+  opts.headers = { ...opts.headers, ...headers }
 
   return new Promise((resolve, reject) =>
     https.get(opts, (res) => {
       if (res.statusCode % 300 < 100) {
         return resolve(
-          module.exports.digest(
-            res.headers.location,
-            { headers: opts.headers },
-            algorithm
-          )
+          // only the explicit headers follow a redirect; urlToOpts adds
+          // the rest (including any authorization) for the new host
+          module.exports.digest(res.headers.location, { headers }, algorithm)
         )
       } else if (res.statusCode !== 200) {
         return reject(res)
