@@ -22,10 +22,16 @@ module.exports = class Definition {
       : ""
   }
 
+  // Without a source package, the url is left empty: if no binary matches,
+  // node-build fails with "missing package url" instead of fetching nothing.
   get install() {
-    return `install_package "${this.packageName || this.version}" "${
-      this.downloadUri
+    return `install_package "${this.installName}" "${
+      this.noSource ? "" : this.downloadUri
     }"`
+  }
+
+  get installName() {
+    return this.packageName || this.version
   }
 
   get postamble() {

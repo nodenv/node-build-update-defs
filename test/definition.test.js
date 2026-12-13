@@ -85,7 +85,7 @@ echo "If no binary matches your platform, source compilation will not be attempt
 
 binary linux-x64 "https://nodejs.org/dist/v1.2.3/node-v1.2.3-linux-x64.tar.gz#linuxx64sha"
 
-install_package "v1.2.3" "#"
+install_package "node-v1.2.3" ""
 `
     )
   })
@@ -121,7 +121,7 @@ describe("GraalDefinition", () => {
     assert.match(definition.toString(), /^binary linux-x64 ".*#a"$/m)
     assert.match(
       definition.toString(),
-      /^install_package "graal\+ce-1\.0" "#" graal$/m
+      /^install_package "graal\+ce-1\.0" "" graal$/m
     )
   })
 })
