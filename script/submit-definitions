@@ -42,4 +42,7 @@ done
 
 git push ${dry_run:+--dry-run} --force --set-upstream "$fork" HEAD
 gh pr create ${dry_run:+--dry-run} --fill --title "Scraped definitions"
-[ -z "${auto_merge-}" ] || ${dry_run:+echo} gh pr merge --auto --merge
+
+if [ -n "${auto_merge-}" ]; then
+  ${dry_run:+echo} gh pr merge --auto --merge
+fi
