@@ -6,7 +6,7 @@
 #
 # Options:
 #   -a           Enable auto-merge (merge commit) on the pull-request.
-#   -n           Dry run: print the commands instead of running them.
+#   -n           Dry run: nothing is pushed or created.
 #   -r FORK      The remote to which the branch will be pushed.
 #                [default: origin]
 
@@ -39,6 +39,7 @@ done
 
 : "${fork:=origin}"
 
-${dry_run:+echo} git push --force --set-upstream "$fork" HEAD
-${dry_run:+echo} gh pr create --fill --title "Scraped definitions"
+git push ${dry_run:+--dry-run} --force --set-upstream "$fork" HEAD
+# without a push, gh needs --head to skip pushing the branch itself
+gh pr create ${dry_run:+--dry-run} ${dry_run:+--head="$(git branch --show-current)"} --fill --title "Scraped definitions"
 [ -z "${auto_merge-}" ] || ${dry_run:+echo} gh pr merge --auto --merge
