@@ -39,7 +39,4 @@ done
 
 git push --force --set-upstream "$fork" HEAD
 gh pr create --fill --title "Scraped definitions"
-
-if [ -n "${auto_merge-}" ]; then
-  gh pr merge --auto --merge
-fi
+[ -z "${auto_merge-}" ] || gh pr merge --auto --merge
