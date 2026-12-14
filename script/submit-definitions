@@ -2,9 +2,10 @@
 
 # pushes the current branch and pull-requests its committed definitions
 #
-# Usage: script/submit-definitions [-r FORK]
+# Usage: script/submit-definitions [-a] [-r FORK]
 #
 # Options:
+#   -a           Enable auto-merge (merge commit) on the pull-request.
 #   -r FORK      The remote to which the branch will be pushed.
 #                [default: origin]
 
@@ -25,8 +26,9 @@ if ! type -p gh >/dev/null; then
   abort "ERROR: You have to install gh to proceed."
 fi
 
-while getopts ":r:" opt; do
+while getopts ":ar:" opt; do
   case $opt in
+  a) auto_merge=1 ;;
   r) fork="${OPTARG}" ;;
   :) abort "Option -$OPTARG requires an argument." ;;
   \?) abort "Invalid option: -$OPTARG" ;;
@@ -37,3 +39,7 @@ done
 
 git push --force --set-upstream "$fork" HEAD
 gh pr create --fill --title "Scraped definitions"
+
+if [ -n "${auto_merge-}" ]; then
+  gh pr merge --auto --merge
+fi
