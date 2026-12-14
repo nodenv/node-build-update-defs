@@ -34,6 +34,7 @@
     "defs:commit": "script/commit-definitions",
     "defs:verify": "script/verify-definitions",
     "defs:submit": "script/submit-definitions",
+    "defs:update": "script/update-nodes",
     "defs:lint:lts": "script/lts-lint-definitions",
     "test": "node --test",
     "posttest": "npm run lint",
