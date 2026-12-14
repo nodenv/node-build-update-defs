@@ -35,5 +35,5 @@ done
 
 : "${fork:=origin}"
 
-git push --quiet --force --set-upstream "$fork" HEAD
+git push --force --set-upstream "$fork" HEAD
 gh pr create --fill --title "Scraped definitions"
