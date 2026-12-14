@@ -20,8 +20,6 @@ abort() {
   exit 1
 }
 
-submit_definitions="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/submit-definitions"
-
 # change to repo-root;
 # allows the script to be invoked via `npm explore -- npm run defs:update`
 # however, it will fail if this package is installed as a git-dep
@@ -47,6 +45,6 @@ git checkout --quiet -B latest-scraped-definitions "$origin"/main
 
 npm run scrape-definitions
 npm run commit-definitions
-"$submit_definitions" -r "$fork"
+npm run submit-definitions -- -r "$fork"
 
 git checkout --quiet "$orig_branch"
