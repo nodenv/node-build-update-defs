@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# scrapes, commits, pushes, and pull-requests new node definitions
+# scrapes new node definitions and submits a pull-request for each
 #
 # Usage: script/update-nodes [-o ORIGIN] [-r FORK]
 #
@@ -41,10 +41,9 @@ done
 orig_branch=$(git rev-parse --abbrev-ref HEAD)
 
 git fetch --quiet "$origin" main
-git checkout --quiet -B latest-scraped-definitions "$origin"/main
+git checkout --quiet --detach "$origin"/main
 
 npm run scrape-definitions
-npm run commit-definitions
 npm run submit-definitions -- -r "$fork"
 
 git checkout --quiet "$orig_branch"
