@@ -51,7 +51,7 @@ while read -r -u 3 node_def; do
 
   git checkout -B "$branch"
   git add -- "$node_def"
-  git commit --quiet --message "$node_name" --message "Created with \`npm run submit-definitions\`." --only -- "$node_def"
+  git commit --message "$node_name" --message "Created with \`npm run submit-definitions\`." --only -- "$node_def"
 
   git push ${dry_run:+--dry-run} --force --set-upstream "$fork" HEAD
   gh pr create ${dry_run:+--dry-run} ${repo:+--repo="$repo"} --fill
