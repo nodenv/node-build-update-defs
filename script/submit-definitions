@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # commits each new definition on its own branch (from the current HEAD),
-# then pushes it and pull-requests it
+# then pushes it and pull-requests it (labeled `definitions`)
 #
 # Usage: script/submit-definitions [-a] [-n]
 #
@@ -47,7 +47,7 @@ while read -r -u 3 node_def; do
   git commit -m "$node_name" -m "Created with \`npm run submit-definitions\`." -- "$node_def"
 
   git push ${dry_run:+--dry-run} --force --set-upstream origin HEAD
-  gh pr create ${dry_run:+--dry-run} --fill
+  gh pr create ${dry_run:+--dry-run} --fill --label definitions
 
   if [ -n "${auto_merge-}" ]; then
     ${dry_run:+echo} gh pr merge --auto --merge
