@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
-# pushes the current branch and pull-requests its committed definitions
+# commits each new definition on its own branch (from the current HEAD),
+# then pushes it and pull-requests it
 #
 # Usage: script/submit-definitions [-a] [-n] [-o ORIGIN] [-r FORK]
 #
@@ -10,7 +11,7 @@
 #                or prompt to push for real when there is.
 #   -o ORIGIN    The remote to which the pull-request will be opened.
 #                [default: gh's default repo; see `gh repo set-default`]
-#   -r FORK      The remote to which the branch will be pushed.
+#   -r FORK      The remote to which the branches will be pushed.
 #                [default: origin]
 
 set -eufo pipefail
@@ -44,9 +45,22 @@ done
 : "${fork:=origin}"
 repo=${origin:+$(git remote get-url "$origin")}
 
-git push ${dry_run:+--dry-run} --force --set-upstream "$fork" HEAD
-gh pr create ${dry_run:+--dry-run} ${repo:+--repo="$repo"} --fill --title "Scraped definitions"
+base=$(git symbolic-ref --quiet --short HEAD || git rev-parse HEAD)
 
-if [ -n "${auto_merge-}" ]; then
-  ${dry_run:+echo} gh pr merge --auto --merge ${repo:+--repo="$repo"} "$(git branch --show-current)"
-fi
+while read -r -u 3 node_def; do
+  node_name=${node_def##*/}
+  branch="scraped-definitions/$node_name"
+
+  git checkout --quiet -B "$branch" "$base"
+  git add -- "$node_def"
+  git commit --quiet --message "$node_name" --message "Created with \`npm run submit-definitions\`." --only -- "$node_def"
+
+  git push ${dry_run:+--dry-run} --force --set-upstream "$fork" HEAD
+  gh pr create ${dry_run:+--dry-run} ${repo:+--repo="$repo"} --fill
+
+  if [ -n "${auto_merge-}" ]; then
+    ${dry_run:+echo} gh pr merge --auto --merge ${repo:+--repo="$repo"} "$branch"
+  fi
+done 3< <(git ls-files --others --exclude-standard -- share/node-build)
+
+git checkout --quiet "$base"

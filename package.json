@@ -31,7 +31,6 @@
     "clean": "git clean -f -- share",
     "start": "npm run defs:scrape",
     "defs:scrape": "bin/nodenv-update-version-defs",
-    "defs:commit": "script/commit-definitions",
     "defs:verify": "script/verify-definitions",
     "defs:submit": "script/submit-definitions",
     "defs:lint:lts": "script/lts-lint-definitions",
