@@ -6,7 +6,8 @@ const scrapers = {
   nodejs: new NodejsOrgScraper({
     displayName: "nodejs",
     baseUri: "https://nodejs.org/dist/",
-    secondaryBaseUri: "https://unofficial-builds.nodejs.org/download/release/"
+    secondaryBaseUri: "https://unofficial-builds.nodejs.org/download/release/",
+    filterReleases: NodejsOrgScraper.stableReleases
   }),
 
   "nodejs-pre": new NodejsOrgScraper({

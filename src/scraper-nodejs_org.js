@@ -3,17 +3,30 @@ const IterableRegExp = require("./iterable-regexp")
 const NodeDefinition = require("./definition-node")
 const Scraper = require("./scraper")
 
+const identity = (x) => x
+
 module.exports = class NodejsOrgScraper extends Scraper {
   constructor({
     name = "node",
     displayName,
     baseUri,
     secondaryBaseUri,
-    listing = baseUri + "index.json"
+    listing = baseUri + "index.json",
+    filterReleases = identity
   }) {
     super({ name, displayName, listing })
     this.baseUri = baseUri
     this.secondaryBaseUri = secondaryBaseUri
+    this.filterReleases = filterReleases
+  }
+
+  // Since v27, alphas are published to /dist/ alongside stable releases.
+  static stableReleases(releases) {
+    return releases.filter(({ version }) => /^v\d+\.\d+\.\d+$/.test(version))
+  }
+
+  map(releases) {
+    return super.map(this.filterReleases(releases))
   }
 
   build({ version }) {

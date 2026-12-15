@@ -1,4 +1,5 @@
 [
+  { "version": "v27.0.0-alpha.0.3.0", "date": "2026-12-09", "lts": false },
   { "version": "v22.11.0", "date": "2024-10-29", "lts": "Jod" },
   { "version": "v0.1.14", "date": "2011-08-26", "lts": false }
 ]
