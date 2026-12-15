@@ -48,7 +48,7 @@ To install, clone this repository into your `$(nodenv root)/plugins` directory.
 
 ## Requirements
 
-node >= 6.0
+node >= 14
 
 Unlike virtually every other nodenv plugin, node-build-update-defs actually depends on node.
 (The scraper itself is written in JavaScript.)
