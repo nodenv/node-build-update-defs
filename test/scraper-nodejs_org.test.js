@@ -10,7 +10,8 @@ const nodejs = () =>
   new NodejsOrgScraper({
     displayName: "nodejs",
     baseUri: "https://nodejs.org/dist/",
-    secondaryBaseUri: "https://unofficial-builds.nodejs.org/download/release/"
+    secondaryBaseUri: "https://unofficial-builds.nodejs.org/download/release/",
+    filterReleases: NodejsOrgScraper.stableReleases
   })
 
 test("writes a definition for each release", async (t) => {
@@ -85,6 +86,37 @@ test("dry run prints definitions without writing them", async (t) => {
     "0.1.14 written"
   ])
   assert.deepEqual(fs.readdirSync(dest), [])
+})
+
+test("skips prereleases", async (t) => {
+  const dest = tmpdir(t)
+
+  const { log, error } = await scrape(t, nodejs(), {
+    definitionPaths: [dest]
+  })
+
+  assert.ok(!log.some((line) => line.includes("alpha")))
+  assert.deepEqual(error, [])
+  assert.deepEqual(fs.readdirSync(dest).sort(), ["0.1.14", "22.11.0"])
+})
+
+test("prereleases filter keeps only prereleases", async (t) => {
+  const dest = tmpdir(t)
+  const scraper = new NodejsOrgScraper({
+    displayName: "nodejs prerelease",
+    baseUri: "https://nodejs.org/dist/",
+    secondaryBaseUri: "https://unofficial-builds.nodejs.org/download/release/",
+    filterReleases: NodejsOrgScraper.prereleases
+  })
+
+  const { log, error } = await scrape(t, scraper, { definitionPaths: [dest] })
+
+  assert.deepEqual(log.sort(), [
+    "27.0.0-alpha.0.3.0 written",
+    "Checking for new nodejs prerelease versions"
+  ])
+  assert.deepEqual(error, [])
+  assert.equal(read(dest, "27.0.0-alpha.0.3.0"), expected("27.0.0-alpha.0.3.0"))
 })
 
 test("reports a release whose checksums can't be fetched", async (t) => {

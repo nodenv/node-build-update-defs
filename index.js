@@ -6,13 +6,23 @@ const scrapers = {
   nodejs: new NodejsOrgScraper({
     displayName: "nodejs",
     baseUri: "https://nodejs.org/dist/",
-    secondaryBaseUri: "https://unofficial-builds.nodejs.org/download/release/"
+    secondaryBaseUri: "https://unofficial-builds.nodejs.org/download/release/",
+    filterReleases: NodejsOrgScraper.stableReleases
   }),
 
-  "nodejs-pre": new NodejsOrgScraper({
-    displayName: "nodejs release candidate",
-    baseUri: "https://nodejs.org/download/rc/"
-  }),
+  "nodejs-pre": [
+    new NodejsOrgScraper({
+      displayName: "nodejs release candidate",
+      baseUri: "https://nodejs.org/download/rc/"
+    }),
+    new NodejsOrgScraper({
+      displayName: "nodejs prerelease",
+      baseUri: "https://nodejs.org/dist/",
+      secondaryBaseUri:
+        "https://unofficial-builds.nodejs.org/download/release/",
+      filterReleases: NodejsOrgScraper.prereleases
+    })
+  ],
 
   "nodejs-nightly": new NodejsOrgScraper({
     displayName: "nodejs nightly",
@@ -36,5 +46,7 @@ const scrapers = {
 module.exports = function scrape(options) {
   DefinitionFile.configure(options)
 
-  options.run.forEach((scraper) => scrapers[scraper].scrape(options))
+  options.run
+    .flatMap((name) => scrapers[name])
+    .forEach((scraper) => scraper.scrape(options))
 }
