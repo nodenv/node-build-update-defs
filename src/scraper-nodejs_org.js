@@ -4,6 +4,7 @@ const NodeDefinition = require("./definition-node")
 const Scraper = require("./scraper")
 
 const identity = (x) => x
+const isStable = (version) => /^v\d+\.\d+\.\d+$/.test(version)
 
 module.exports = class NodejsOrgScraper extends Scraper {
   constructor({
@@ -22,7 +23,11 @@ module.exports = class NodejsOrgScraper extends Scraper {
 
   // Since v27, alphas are published to /dist/ alongside stable releases.
   static stableReleases(releases) {
-    return releases.filter(({ version }) => /^v\d+\.\d+\.\d+$/.test(version))
+    return releases.filter(({ version }) => isStable(version))
+  }
+
+  static prereleases(releases) {
+    return releases.filter(({ version }) => !isStable(version))
   }
 
   map(releases) {
