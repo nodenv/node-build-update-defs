@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 
-# pushes the current branch and pull-requests its committed definitions
+# commits each new definition on its own branch (from the current HEAD),
+# then pushes it and pull-requests it
 #
-# Usage: script/submit-definitions [-a] [-n] [-o ORIGIN] [-r FORK]
+# Usage: script/submit-definitions [-a] [-n]
 #
 # Options:
 #   -a           Enable auto-merge (merge commit) on the pull-request.
 #   -n           Dry run. gh will abort when there's no terminal,
 #                or prompt to push for real when there is.
-#   -o ORIGIN    The remote to which the pull-request will be opened.
-#                [default: gh's default repo; see `gh repo set-default`]
-#   -r FORK      The remote to which the branch will be pushed.
-#                [default: origin]
+#
+# Branches are pushed to `origin`. Pull-requests are opened against gh's
+# default repo (see `gh repo set-default`).
 
 set -eufo pipefail
 IFS=$'\n\t'
@@ -30,23 +30,28 @@ if ! type -p gh >/dev/null; then
   abort "ERROR: You have to install gh to proceed."
 fi
 
-while getopts ":ano:r:" opt; do
+while getopts ":an" opt; do
   case $opt in
   a) auto_merge=1 ;;
   n) dry_run=1 ;;
-  o) origin="${OPTARG}" ;;
-  r) fork="${OPTARG}" ;;
-  :) abort "Option -$OPTARG requires an argument." ;;
   \?) abort "Invalid option: -$OPTARG" ;;
   esac
 done
 
-: "${fork:=origin}"
-repo=${origin:+$(git remote get-url "$origin")}
+while read -r -u 3 node_def; do
+  node_name=${node_def##*/}
+  branch="definitions/$node_name"
 
-git push ${dry_run:+--dry-run} --force --set-upstream "$fork" HEAD
-gh pr create ${dry_run:+--dry-run} ${repo:+--repo="$repo"} --fill --title "Scraped definitions"
+  git checkout -B "$branch"
+  git add -- "$node_def"
+  git commit -m "$node_name" -m "Created with \`npm run submit-definitions\`." -- "$node_def"
 
-if [ -n "${auto_merge-}" ]; then
-  ${dry_run:+echo} gh pr merge --auto --merge ${repo:+--repo="$repo"} "$(git branch --show-current)"
-fi
+  git push ${dry_run:+--dry-run} --force --set-upstream origin HEAD
+  gh pr create ${dry_run:+--dry-run} --fill
+
+  if [ -n "${auto_merge-}" ]; then
+    ${dry_run:+echo} gh pr merge --auto --merge
+  fi
+
+  git checkout -
+done 3< <(git ls-files --others --exclude-standard -- share/node-build)
