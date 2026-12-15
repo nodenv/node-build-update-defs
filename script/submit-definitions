@@ -47,7 +47,7 @@ repo=${origin:+$(git remote get-url "$origin")}
 
 while read -r -u 3 node_def; do
   node_name=${node_def##*/}
-  branch="scraped-definitions/$node_name"
+  branch="definitions/$node_name"
 
   git checkout --quiet -B "$branch"
   git add -- "$node_def"
