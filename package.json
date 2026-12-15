@@ -50,8 +50,5 @@
   "prettier": {
     "semi": false,
     "trailingComma": "none"
-  },
-  "publishConfig": {
-    "tag": "next"
   }
 }
