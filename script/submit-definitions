@@ -49,7 +49,7 @@ while read -r -u 3 node_def; do
   node_name=${node_def##*/}
   branch="definitions/$node_name"
 
-  git checkout --quiet -B "$branch"
+  git checkout -B "$branch"
   git add -- "$node_def"
   git commit --quiet --message "$node_name" --message "Created with \`npm run submit-definitions\`." --only -- "$node_def"
 
@@ -60,5 +60,5 @@ while read -r -u 3 node_def; do
     ${dry_run:+echo} gh pr merge --auto --merge ${repo:+--repo="$repo"} "$branch"
   fi
 
-  git checkout --quiet -
+  git checkout -
 done 3< <(git ls-files --others --exclude-standard -- share/node-build)
