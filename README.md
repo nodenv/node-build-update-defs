@@ -59,7 +59,7 @@ Otherwise, you may experience an error like:
 
 It is recommended to configure a node-version for the plugin itself (substitute your chosen version):
 
-    echo 6.0 > "$(nodenv root)"/plugins/node-build-update-defs/.node-version
+    echo 26 > "$(nodenv root)"/plugins/node-build-update-defs/.node-version
 
 If you have node installed and available in `PATH` _outside_ of nodenv
 (by system package manager or Homebrew, for instance)
