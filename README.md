@@ -91,6 +91,26 @@ To override this and write definitions for _all_ available node/io versions, use
   `--graal` makes a request per release asset, so unauthenticated scraping can be throttled.
   The token is only sent to `api.github.com`.
 
+## Linting definition sources
+
+    npm run defs:lint:sources -- --allowlist FILE [--since REF] [DIR]
+
+Checks that definitions only download from trusted sources.
+It's meant for definition repos (like node-build) to run in CI, with their own allowlist.
+
+The check is strict on purpose, because a definition is a bash script.
+Every line must match one of the forms the scrapers generate.
+Every URL must be https, have a sha256 checksum and start with an allowlist entry.
+Anything else is flagged, including hand-written definitions that compute URLs; those need human review.
+
+- `--allowlist FILE`: URL prefixes to trust, one per line, each ending in `/`.
+  Prefer repo release paths (`https://github.com/OWNER/REPO/releases/download/`) over a whole owner or repo:
+  GitHub serves commits from forks through the parent repo's URLs.
+- `--since REF`: only check definitions added or modified since `REF`.
+- `DIR`: the definitions directory (default: `share/node-build`).
+
+It exits 1 when anything is flagged, and adds a warning annotation to each flagged line under GitHub Actions.
+
 ## Cleanup/Pruning
 
 In normal operation, build definitions will gradually build up in this plugin's `share/node-build` directory (or elsewhere if overridden with `--destination`).

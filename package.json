@@ -34,6 +34,7 @@
     "defs:submit": "script/submit-definitions",
     "defs:verify": "script/verify-definitions",
     "defs:lint:lts": "script/lts-lint-definitions",
+    "defs:lint:sources": "script/lint-sources",
     "test": "node --test",
     "posttest": "npm run lint",
     "lint": "npm run lint:js && npm run lint:shell && npm run lint:format",

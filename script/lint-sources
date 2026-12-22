@@ -1,0 +1,167 @@
+#!/usr/bin/env bash
+# Usage: script/lint-sources --allowlist FILE [--since REF] [DIR]
+#
+# Checks that definitions only download from trusted sources.
+#
+# Every line of a definition must match one of the forms the scrapers
+# generate (binary, install_package, an LTS/EOL warning hook, a fixed
+# echo), and every URL must be https, carry a sha256 checksum and start
+# with an entry in the allowlist. Anything else is flagged, including
+# hand-written definitions that compute URLs; those need human review.
+#
+# Options:
+#   --allowlist FILE  URL prefixes to trust, one per line; each must end
+#                     with "/". Blank lines and # comments are ignored.
+#   --since REF       Only check definitions added or modified since REF
+#   DIR               Directory of definitions (default: share/node-build)
+#
+# Output:
+#   FILE:LINE: problems to STDERR (and annotations under GitHub Actions)
+#   exits 1 if any definition is flagged, 2 on usage errors
+
+set -euo pipefail
+IFS=$'\n\t'
+export LC_ALL=C
+
+help_text() {
+  sed -ne '/^#/!q;s/.\{1,2\}//;1d;p' <"$0"
+}
+
+abort() {
+  echo "lint-sources: $*" >&2
+  exit 2
+}
+
+ALLOWLIST=
+SINCE=
+DIR=share/node-build
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+  -h | --help) help_text && exit ;;
+  --allowlist) ALLOWLIST="${2:?--allowlist requires a FILE}" && shift ;;
+  --since) SINCE="${2:?--since requires a REF}" && shift ;;
+  -*) abort "unknown option '$1'" ;;
+  *) DIR="$1" ;;
+  esac
+  shift
+done
+
+[ -n "$ALLOWLIST" ] || abort "--allowlist is required"
+[ -f "$ALLOWLIST" ] || abort "allowlist '$ALLOWLIST' not found"
+[ -d "$DIR" ] || abort "definitions directory '$DIR' not found"
+
+url_re='https://[A-Za-z0-9.-]+/[A-Za-z0-9._~/+-]*'
+source_re="\"(${url_re})#[0-9a-f]{64}\""
+dot_segment_re='/\.\.?(/|$)'
+
+q='"'
+grammar=(
+  '^$'
+  '^#'
+  "^binary [a-z0-9][a-z0-9_-]* ${source_re}\$"
+  "^install_package ${q}[A-Za-z0-9][A-Za-z0-9._+-]*${q} (${source_re}|${q}#${q})( [a-z0-9_]+)*\$"
+  '^before_install_package\(\) \{$'
+  "^[[:blank:]]+build_package_warn_[a-z_]+ ${q}[\$]1${q}\$"
+  '^\}$'
+  "^echo ${q}[A-Za-z0-9 .,:;'()/_+-]*${q}\$"
+)
+
+trusted=()
+while IFS= read -r entry || [ -n "$entry" ]; do
+  entry="${entry%%#*}"
+  entry="${entry//[[:space:]]/}"
+  [ -n "$entry" ] || continue
+  if [[ ! $entry =~ ^https://[A-Za-z0-9.-]+/([A-Za-z0-9._~+-]+/)*$ ]] ||
+    [[ $entry =~ $dot_segment_re ]]; then
+    abort "invalid allowlist entry '$entry' (must be an https URL prefix ending in '/')"
+  fi
+  trusted+=("$entry")
+done <"$ALLOWLIST"
+[ ${#trusted[@]} -gt 0 ] || abort "allowlist '$ALLOWLIST' has no entries"
+
+# True if the line matches one of the generated definition forms.
+is_grammatical() {
+  local re
+  for re in "${grammar[@]}"; do
+    [[ $1 =~ $re ]] && return 0
+  done
+  return 1
+}
+
+# True if the URL starts with an allowlist entry and has no dot segments.
+is_trusted() {
+  local entry
+  [[ $1 =~ $dot_segment_re ]] && return 1
+  for entry in "${trusted[@]}"; do
+    [[ $1 == "$entry"* ]] && return 0
+  done
+  return 1
+}
+
+status=0
+
+# Escapes a workflow command's message (or, with "property", a property).
+escape() {
+  local s="${2//%/%25}"
+  s="${s//$'\r'/%0D}"
+  s="${s//$'\n'/%0A}"
+  if [ "$1" = property ]; then
+    s="${s//:/%3A}"
+    s="${s//,/%2C}"
+  fi
+  printf '%s' "$s"
+}
+
+flag() {
+  local file="$1" line="$2" message="$3"
+  status=1
+  if [ -n "${GITHUB_ACTIONS:-}" ]; then
+    file="${file#"${GITHUB_WORKSPACE:-}"/}"
+    echo "::warning file=$(escape property "$file"),line=${line},title=lint-sources::$(escape message "$message")"
+  fi
+  printf '%q:%s: %s\n' "$file" "$line" "$message" >&2
+}
+
+# shellcheck disable=SC2094 # flag only reads $path for its name
+lint() {
+  local file="$1" path="$DIR/$1" n=0 line url
+
+  if [[ ! $file =~ ^[A-Za-z0-9._+/-]+$ ]]; then
+    flag "$path" 1 "invalid file name"
+    return
+  fi
+  if [ -L "$path" ] || [ ! -f "$path" ]; then
+    flag "$path" 1 "not a regular file"
+    return
+  fi
+  if [ "$(tr -d '\000\r' <"$path" | wc -c)" != "$(wc -c <"$path")" ]; then
+    flag "$path" 1 "contains NUL or carriage return characters"
+    return
+  fi
+
+  while IFS= read -r line || [ -n "$line" ]; do
+    n=$((n + 1))
+    if ! is_grammatical "$line"; then
+      flag "$path" "$n" "unrecognized line: $line"
+    elif [[ $line =~ $source_re ]]; then
+      url="${BASH_REMATCH[1]}"
+      is_trusted "$url" || flag "$path" "$n" "untrusted source: $url"
+    fi
+  done <"$path"
+}
+
+# Definition names relative to DIR, NUL-separated.
+definitions() {
+  if [ -n "$SINCE" ]; then
+    git -C "$DIR" diff --name-only --relative -z --diff-filter=ACMRT "$SINCE" -- .
+  else
+    (cd "$DIR" && find . -mindepth 1 ! -type d -print0)
+  fi
+}
+
+while IFS= read -r -d '' file; do
+  lint "${file#./}"
+done < <(definitions)
+
+exit "$status"
